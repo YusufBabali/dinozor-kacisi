@@ -20,7 +20,7 @@ Dayı, Arif ve Asım'ın dinozorlardan kaçtığı, tarayıcıda oynanan bir ko�
 
 - İlk çarpmada tökezlersin, ikincisinde dinozor yakalar. Kalbin bir süre sonra yeniden dolar.
 - Her 1000 puanda yeni bir dinozor gelir: Velociraptor, Triseratops, T-Rex, Spinozor. Gökyüzü de gündüzden ikindiye, gün batımına ve geceye döner.
-- Devrik ağaç kütüklerinin ve yüksekten uçan kuşların altından eğilerek geç; dinozor kütüğün altından geçemez, yıkıp geçer.
+- **Fosil kemik kapı** ile **örümcek ağı kapı** sırayla gelir; bunların ve yüksekten uçan kuşların altından eğilerek geç. Kapıların üstünden atlanmaz. Dinozor altlarından geçemez, kapıyı yıkıp geçer (kemikler ve sevimli örümcek havaya uçar).
 - Poğaça topla: her biri +20 puan.
 
 ## Karakterler
