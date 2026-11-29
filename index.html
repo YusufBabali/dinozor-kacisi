@@ -666,16 +666,30 @@ function raptorHead(st) {
   if (st.mood === 'tired') { tongue(...jp(120, 4), .5); sweat(10, -96); }
 }
 const DINOS = [
-  { name: 'Velociraptor', s: .5, pivot: [150, -292], mouth: [108, 14], snout: 302, foot: 40, lift: -30, body: raptorBody, head: raptorHead, bob: raptorBob, roar: [270, 140], wave: 'sawtooth', lfo: 46, filt: 2200, sky: 0, key: 2 },
-  { name: 'Triseratops', s: .6, pivot: [165, -190], mouth: [140, 40], snout: 345, foot: 130, lift: -70, body: triBody, head: triHead, bob: triBob, roar: [82, 44], wave: 'square', lfo: 30, filt: 900, sky: .5, key: 3 },
-  { name: 'T-Rex', s: .52, pivot: [195, -380], mouth: [128, 18], snout: 400, foot: 70, lift: -6, body: trexBody, head: trexHead, bob: bipedBob, roar: [110, 58], wave: 'sawtooth', lfo: 30, filt: 1300, sky: 1, key: 0 },
-  { name: 'Spinozor', s: .46, pivot: [195, -380], mouth: [196, 16], snout: 462, foot: 70, lift: -6, body: spinoBody, head: spinoHead, bob: bipedBob, roar: [150, 72], wave: 'sawtooth', lfo: 38, filt: 1300, sky: 2, key: -2 },
+  { name: 'Velociraptor', s: .5, pivot: [150, -292], mouth: [108, 14], gape: [10, 6, 150, 3, 136], snout: 302, foot: 40, lift: -30, body: raptorBody, head: raptorHead, bob: raptorBob, roar: [270, 140], wave: 'sawtooth', lfo: 46, filt: 2200, sky: 0, key: 2 },
+  { name: 'Triseratops', s: .6, pivot: [165, -190], mouth: [140, 40], gape: [30, 24, 150, 26, 120], snout: 345, foot: 130, lift: -70, body: triBody, head: triHead, bob: triBob, roar: [82, 44], wave: 'square', lfo: 30, filt: 900, sky: .5, key: 3 },
+  { name: 'T-Rex', s: .52, pivot: [195, -380], mouth: [128, 18], gape: [15, 8, 200, 4, 178], snout: 400, foot: 70, lift: -6, body: trexBody, head: trexHead, bob: bipedBob, roar: [110, 58], wave: 'sawtooth', lfo: 30, filt: 1300, sky: 1, key: 0 },
+  { name: 'Spinozor', s: .46, pivot: [195, -380], mouth: [196, 16], gape: [15, 8, 262, 4, 250], snout: 462, foot: 70, lift: -6, body: spinoBody, head: spinoHead, bob: bipedBob, roar: [150, 72], wave: 'sawtooth', lfo: 38, filt: 1300, sky: 2, key: -2 },
 ];
 const newDino = (type, gap) => ({ type, gap, x: -900, phase: 0, run: 1, jaw: .06, mood: 'angry', wag: 0, hd: [0, 0, 0], growl: 0, entering: false, stepN: 0, t: 0 });
 function headTf(D, d) { return [D.pivot[0] + d.hd[0], D.pivot[1] + d.hd[1] + D.bob(d), d.hd[2]]; }
 function mouthWorld(d) {
   const D = DINOS[d.type], [hx, hy, hr] = headTf(D, d), [mx, my] = D.mouth, c = Math.cos(hr), s = Math.sin(hr);
   return [d.x + D.s * (hx + mx * c - my * s), GY + 6 + D.s * (hy + mx * s + my * c)];
+}
+const GULP = { rot: -1.5, jaw: 1.0, up: -46 };
+function sinkAt(t, sink) {
+  if (t < .32) return { k: 16 * smooth(t / .32), g: -1, p: t / .32 };
+  const u = (t - .32) / .6, n = Math.min(2, Math.floor(u * 3)), p = Math.min(1, (u * 3) - n);
+  return { k: 16 + (sink - 16) * Math.min(1, (n + smooth(Math.min(1, p * 2))) / 3), g: n, p, u };
+}
+function gapePts(d) {
+  const D = DINOS[d.type], [hx, hy, hr] = headTf(D, d), [gx, gy, ux, uy, lj] = D.gape, c = Math.cos(hr), s = Math.sin(hr);
+  const W = (x, y) => [d.x + D.s * (hx + x * c - y * s), GY + 6 + D.s * (hy + x * s + y * c)];
+  const lx = gx + lj * Math.cos(d.jaw), ly = gy + lj * Math.sin(d.jaw), mx = (ux + lx) / 2, my = (uy + ly) / 2;
+  const up = W(ux, uy), lo = W(lx, ly), hinge = W(gx, gy), dx = lo[0] - up[0], dy = lo[1] - up[1], dl = Math.hypot(dx, dy) || 1;
+  let n = [dy / dl, -dx / dl]; if (n[0] * (hinge[0] - up[0]) + n[1] * (hinge[1] - up[1]) > 0) n = [-n[0], -n[1]];
+  return { up, lo, hinge, n, dir: [dx / dl, dy / dl], entry: W(gx + .88 * (mx - gx), gy + .88 * (my - gy)) };
 }
 function drawDino(d, part = 'all') {
   const D = DINOS[d.type]; X.save(); X.translate(d.x, GY + 6); X.scale(D.s, D.s); LWO = 3.4;
@@ -707,18 +721,28 @@ function babyDino(x, y, t) {
 const VINE_Y = () => GY - 106;
 function spider(sx, sy, sc, t, look = -1) {
   X.save(); X.translate(sx, sy); X.scale(sc, sc); X.lineCap = 'round'; X.lineJoin = 'round';
+  const DK = '#2a2233', LG = '#45395a';
   for (const sg of [-1, 1]) for (let k = 0; k < 4; k++) {
-    const w = Math.sin(t * 7 + k * 1.4 + (sg > 0 ? 1.2 : 0)) * 2.2, ky = -9 + k * 6;
-    X.beginPath(); X.moveTo(sg * 10, ky * .55); X.quadraticCurveTo(sg * (25 + k), ky - 13 + w, sg * (31 + k * 1.5), ky + 9 + k * 2 + w);
-    X.lineWidth = 4.4; X.strokeStyle = OUT; X.stroke();
+    const w = Math.sin(t * 9 + k * 1.3 + (sg > 0 ? 1.1 : 0)) * 2.4, b = [sg * 8, -2 + k * 4];
+    const kn = k === 0 ? [sg * 25, -24 + w] : [sg * (27 + k * 3), -15 + k * 6 + w];
+    const ft = k === 0 ? [sg * 37, -44 + w] : [sg * (41 + k * 2), 6 + k * 10 + w];
+    X.beginPath(); X.moveTo(b[0], b[1]); X.lineTo(kn[0], kn[1]); X.lineTo(ft[0], ft[1]);
+    X.lineWidth = 6.6; X.strokeStyle = OUT; X.stroke(); X.lineWidth = 3; X.strokeStyle = LG; X.stroke();
+    X.beginPath(); for (const [p, q] of [[b, kn], [kn, ft]]) for (const f of [.4, .75]) { const hx = p[0] + (q[0] - p[0]) * f, hy = p[1] + (q[1] - p[1]) * f; X.moveTo(hx, hy); X.lineTo(hx + sg * 2.5, hy - 6); }
+    X.lineWidth = 1.8; X.strokeStyle = OUT; X.stroke();
+    ell(ft[0], ft[1], 2.6, 2.6); fill('#d63a2f');
   }
-  X.beginPath(); for (const dx of [-5, 0, 5]) { X.moveTo(dx * .6, -16); X.lineTo(dx, -23); } X.lineWidth = 2.4; X.strokeStyle = OUT; X.stroke();
-  ell(0, 0, 18, 17); fs('#6a56ad', 2.6);
-  ell(0, 7, 11, 7); fill('#8a77cc');
-  ell(-7, -9, 6, 3.4, -.5); fill('rgba(255,255,255,.4)');
-  for (const ex of [-6.5, 6.5]) { ell(ex, -2, 6.2, 7.2); fs('#fff', 2); ell(ex + look * 1.6, -1, 3.3, 3.9); fill(OUT); ell(ex + look * 1.6 - 1.1, -2.7, 1.3, 1.3); fill('#fff'); }
-  for (const cx of [-12.5, 12.5]) { ell(cx, 6.5, 3.6, 2.3); fill('rgba(255,140,170,.9)'); }
-  X.beginPath(); X.arc(0, 5.5, 4.6, .18 * Math.PI, .82 * Math.PI); X.lineWidth = 2.1; X.strokeStyle = OUT; X.stroke();
+  X.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, r = i % 2 ? 16.5 : 21; X.lineTo(Math.cos(a) * r, -16 + Math.sin(a) * r * .88); } X.closePath(); fs(DK, 2.6);
+  X.beginPath(); X.moveTo(-6, -25); X.lineTo(6, -25); X.lineTo(1.6, -17.5); X.lineTo(6, -10); X.lineTo(-6, -10); X.lineTo(-1.6, -17.5); X.closePath(); fs('#e0403a', 1.8);
+  ell(0, 6, 15.5, 13); fs(DK, 2.6);
+  for (const sg of [-1, 1]) {
+    ell(sg * 5.4, 6.5, 6.4, 6.4); fill('rgba(255,70,40,.32)');
+    ell(sg * 5.4, 6.5, 3.9, 4.1); fs('#ff3b2f', 1.6); ell(sg * 5.4 + look * .9, 6.8, 1, 2.7); fill('#120d18'); ell(sg * 5.4 - 1.2, 5, 1, 1); fill('#fff');
+    ell(sg * 11, 2.8, 1.9, 1.9); fs('#ff3b2f', 1.2);
+  }
+  X.beginPath(); X.moveTo(-12, -.6); X.lineTo(-1.8, 3.4); X.moveTo(12, -.6); X.lineTo(1.8, 3.4); X.lineWidth = 3.4; X.strokeStyle = '#120d18'; X.stroke();
+  for (const sg of [-1, 1]) { X.beginPath(); X.moveTo(sg * 6.5, 14); X.quadraticCurveTo(sg * 7, 21, sg * 2, 25); X.lineTo(sg * 2.6, 15.5); X.closePath(); fs('#fff6dc', 1.6); }
+  X.beginPath(); X.moveTo(-4.5, 15.5); X.quadraticCurveTo(0, 12.5, 4.5, 15.5); X.lineWidth = 2; X.strokeStyle = '#120d18'; X.stroke();
   X.restore();
 }
 function skull(sx, sy, rot) {
@@ -771,8 +795,8 @@ function gateWeb(x, t) {
   };
   web(5.6, 'rgba(60,52,100,.38)'); web(2.7, 'rgba(255,255,255,.97)');
   const sx = x + 34, sy = cy + 2 + Math.sin(t * 2.2) * 5;
-  X.beginPath(); X.moveTo(sx, top + 6); X.lineTo(sx, sy - 18); X.lineWidth = 1.8; X.strokeStyle = '#fff'; X.stroke();
-  spider(sx, sy, 1, t);
+  X.beginPath(); X.moveTo(sx, top + 6); X.lineTo(sx, sy - 38); X.lineWidth = 1.8; X.strokeStyle = '#fff'; X.stroke();
+  spider(sx, sy, 1.1, t);
 }
 function arch(o) { (o.v === 'web' ? gateWeb : gateBone)(o.x, o.t); }
 function gateBits(o, dir) {
@@ -931,6 +955,9 @@ const sfx = {
   duck() { if (!audio()) return; noiseHit(AC.currentTime, .09, .08, 'highpass', 3000); },
   nope() { if (!audio()) return; tone('square', 220, 150, AC.currentTime, .14, .07, master, 1200); },
   rocket() { if (!audio()) return; const t = AC.currentTime; noiseHit(t, .65, .4, 'bandpass', 800); noiseHit(t, .4, .22, 'highpass', 4500); tone('sawtooth', 110, 520, t, .5, .08, master, 1600); },
+  whoosh() { if (!audio()) return; const t = AC.currentTime; noiseHit(t, .35, .32, 'bandpass', 1100); tone('sine', 260, 880, t, .3, .1); },
+  gulp() { if (!audio()) return; const t = AC.currentTime; tone('sine', 460, 90, t, .26, .5); tone('sine', 330, 70, t + .14, .3, .45); noiseHit(t, .12, .3, 'lowpass', 500); },
+  burp() { if (!audio()) return; const t = AC.currentTime; tone('sawtooth', 120, 72, t, .5, .32, master, 520); tone('square', 96, 64, t + .02, .45, .12, master, 380); noiseHit(t, .4, .18, 'bandpass', 320); },
   nom() { if (!audio()) return; noiseHit(AC.currentTime, .06, .07, 'bandpass', 3200); },
   tick(hi) { if (!audio()) return; tone('square', hi ? 880 : 520, 0, AC.currentTime, hi ? .32 : .14, .12, master, 2600); },
   mile() { if (!audio()) return; const t = AC.currentTime; tone('square', 784, 0, t, .09, .08, master, 3000); tone('square', 1175, 0, t + .08, .16, .08, master, 3000); },
@@ -1113,6 +1140,7 @@ function stumble(o) {
 function grabLocal() { if (CHARS[char].bike) return [8, -83]; const S = SPEC[CHARS[char].kind]; return [-S.tw * .32, -(S.leg + S.torso * .62)]; }
 function caught() {
   state = 'caught'; g.ct = 0; g.over = false; g.roared = false; g.bit = false; g.hamT = 9; musicOff();
+  g.fly = null; g.arrive = 99; g.gulpEnd = 99; g.gulped = false; g.burped = false; g.glupT = 9; g.gulpN = 0;
   const d = g.dino, D = DINOS[d.type], C = CHARS[char], gl = grabLocal();
   const gp = [PX + g.pxOff + C.s * gl[0], GY + 8 + C.s * gl[1]];
   const m0 = mouthWorld(Object.assign({}, d, { x: 0, hd: [0, 0, 0], run: 0 }));
@@ -1307,11 +1335,41 @@ function updateCaught(dt) {
     d.jaw = ct < 1.4 ? .78 : .78 * (1 - (ct - 1.4) / .05);
     if (ct >= 1.4 && !g.bit) { g.bit = true; g.hamT = 0; sfx.chomp(); g.shake = 14; }
   } else {
-    const k = smooth((ct - 1.45) / .55); d.hd = [lerp(g.biteD[0], 8, k), lerp(g.biteD[1], D.lift, k) + 4 * Math.sin(T * 2.4) * k, lerp(0, -.06, k)];
-    d.jaw = .03; if (ct > 2.0) { d.mood = 'happy'; d.wag = 36 * Math.sin(T * 7); }
+    const L = D.lift, HOLD = [8, L + GULP.up, GULP.rot];
+    if (ct < 1.85) {
+      const k = smooth((ct - 1.45) / .3), q = ct - 1.45;
+      d.hd = [lerp(g.biteD[0], 8, k), lerp(g.biteD[1], L - 10, k), .16 * Math.sin(q * 26) * Math.min(1, q * 4)]; d.jaw = .05;
+    } else if (ct < 2.02) { const k = smooth((ct - 1.85) / .17); d.hd = [8, lerp(L - 10, L + 26, k), lerp(0, .3, k)]; d.jaw = .05; }
+    else if (ct < 2.15) { const k = smooth((ct - 2.02) / .13); d.hd = [8, lerp(L + 26, HOLD[1], k), lerp(.3, HOLD[2], k)]; d.jaw = lerp(.05, GULP.jaw, k); }
+    else if (ct < g.gulpEnd) {
+      d.hd = HOLD.slice(); d.jaw = GULP.jaw;
+      if (!g.fly) {
+        const m = mouthWorld(d), P = gapePts(d), G = 2700, V = Math.min(960, Math.sqrt(2 * G * Math.max(60, m[1] - 150))), e = P.entry, tf = (V + Math.sqrt(Math.max(0, V * V - 2 * G * (m[1] - e[1])))) / G;
+        const th = Math.atan2(-P.n[0], P.n[1]), rotF = th + 2 * Math.PI * (th < 0 ? 2 : 1);
+        g.fly = { t0: ct, x0: m[0], y0: m[1], vx: (e[0] - m[0]) / tf, V, G, tf, e, n: P.n, up: P.up, dir: P.dir, rotF, sink: -grabLocal()[1] * CHARS[char].s + 40 };
+        g.arrive = ct + tf; g.gulpEnd = g.arrive + .92; sfx.whoosh(); g.shake = Math.max(g.shake, 5);
+      }
+      if (ct >= g.arrive) {
+        const S = sinkAt(ct - g.arrive, g.fly.sink);
+        if (S.g + 2 > g.gulpN) { g.gulpN = S.g + 2; sfx.nom(); g.shake = Math.max(g.shake, S.g < 0 ? 7 : 4); }
+        d.jaw = S.g < 0 ? GULP.jaw * (.9 + .04 * Math.sin(T * 30)) : GULP.jaw * (.8 + .2 * Math.max(0, 1 - S.p * 2.5)) * (S.u > .85 ? 1 - smooth((S.u - .85) / .15) * .9 : 1);
+      }
+    } else {
+      if (!g.gulped) { g.gulped = true; g.glupT = 0; sfx.gulp(); g.shake = 10; buzz(30); }
+      const e = ct - g.gulpEnd, k = smooth(e / .45);
+      d.hd = [8, lerp(HOLD[1], L, k) + 4 * Math.sin(T * 2.4) * k, lerp(HOLD[2], -.06, k)];
+      d.jaw = e < .7 ? .12 * Math.abs(Math.sin(e * 13)) : .03;
+      if (e > .3) { d.mood = 'happy'; d.wag = 36 * Math.sin(T * 7); }
+      if (e > .95 && !g.burped) {
+        g.burped = true; sfx.burp(); g.shake = 5; const m = mouthWorld(d);
+        for (let j = 0; j < 4; j++) g.fx.push({ k: 'smoke', x: m[0] + 8 + j * 10, y: m[1] - 6 - j * 5, vx: 70 + j * 35, vy: -30 - j * 12, a: 0, life: 1 });
+        pop('Geğ!', m[0] + 80, m[1] - 10, '#fff6e0');
+      }
+    }
   }
+  g.glupT += dt;
   g.hamT += dt;
-  if (ct > 2.7 && !g.over) showOver();
+  if (ct > g.gulpEnd + .45 && !g.over) showOver();
   updateFx(dt);
 }
 
@@ -1368,16 +1426,25 @@ function drawPlayer() {
   if (state === 'run' && g.stumbleT > 0) for (let k = 0; k < 3; k++) { const a = T * 8 + k * 2.1; star(px + Math.cos(a) * 30, py - C.h - 12 + Math.sin(a) * 8, 9, T * 4); fs('#ffd23f', 2.2); }
 }
 function drawDangle() {
-  const C = CHARS[char], m = mouthWorld(g.dino), gl = grabLocal(), k = g.ct - 1.4;
-  const sw = .35 * Math.sin(k * 4.2) * Math.exp(-k * .35) + .06 * Math.sin(T * 2);
-  const pedal = g.ct < 3.4, ex = g.ct < 2.4 ? 'surprised' : 'dizzy';
-  const s = .9 + .1 * Math.sin(T * 12);
-  const st = C.bike ? { pedal: T * (pedal ? 14 : 4), wheel: T * 20, lean: .2, pitch: 0, fire: 0 } : { run: pedal ? 1 : .3, phase: T * (pedal ? 16 : 5), lean: -.08, arms: [[1.7 + .5 * Math.sin(T * 12), 2.5 + .4 * Math.sin(T * 12)], [-1.1 - .4 * Math.sin(T * 12 + 1), -.5 * s]] };
-  drawPlayerAt(m[0], m[1], st, ex, .6, () => { X.rotate(sw); X.translate(-gl[0] * C.s, -gl[1] * C.s); });
-  if (g.ct > 2.2) {
-    const S = SPEC[C.kind], hx = m[0] + (C.bike ? 6 : 0), hy = C.bike ? m[1] - 165 * C.s : m[1] + (-gl[1] - S.leg - S.torso - S.head * 2.2 - (char === 'dayiArif' ? 130 : 0)) * C.s;
-    for (let j = 0; j < 3; j++) { const a = T * 5 + j * 2.1; star(hx + Math.cos(a) * 34, hy + Math.sin(a) * 9, 9, T * 3); fs('#ffd23f', 2.2); }
+  if (g.gulped) return;
+  const C = CHARS[char], gl = grabLocal(), ct = g.ct, f = g.fly, s = .9 + .1 * Math.sin(T * 12);
+  const st = C.bike ? { pedal: T * 14, wheel: T * 20, lean: .2, pitch: 0, fire: 0 } : { run: 1, phase: T * 16, lean: -.08, arms: [[1.7 + .5 * Math.sin(T * 12), 2.5 + .4 * Math.sin(T * 12)], [-1.1 - .4 * Math.sin(T * 12 + 1), -.5 * s]] };
+  let px, py, rot, clip = null, ex = 'surprised';
+  if (!f) {
+    const m = mouthWorld(g.dino), k = ct - 1.4; px = m[0]; py = m[1];
+    rot = .35 * Math.sin(k * 4.2) * Math.exp(-k * .35) + .06 * Math.sin(T * 2) + (ct > 1.45 && ct < 1.85 ? .3 * Math.sin((ct - 1.45) * 26) : 0);
+  } else if (ct < g.arrive) {
+    const t = ct - f.t0, q = t / f.tf; px = f.x0 + f.vx * t; py = f.y0 - f.V * t + .5 * f.G * t * t;
+    rot = f.rotF * (1 - (1 - q) * (1 - q)); clip = f; ex = 'scared';
+    if (!C.bike) st.arms = [[2.6 + .5 * Math.sin(T * 14), 3.1], [-2.5 - .5 * Math.sin(T * 14 + 1), -3.0]];
+  } else {
+    const k = sinkAt(ct - g.arrive, f.sink).k;
+    px = f.e[0] - f.n[0] * k; py = f.e[1] - f.n[1] * k; rot = f.rotF; clip = f;
   }
+  X.save();
+  if (clip) { const { up, dir, n } = gapePts(g.dino), a = [up[0] - dir[0] * 3000 + n[0] * 2, up[1] - dir[1] * 3000 + n[1] * 2], b = [up[0] + dir[0] * 3000 + n[0] * 2, up[1] + dir[1] * 3000 + n[1] * 2]; X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.lineTo(b[0] + n[0] * 4000, b[1] + n[1] * 4000); X.lineTo(a[0] + n[0] * 4000, a[1] + n[1] * 4000); X.closePath(); X.clip(); }
+  drawPlayerAt(px, py, st, ex, .6, () => { X.rotate(rot); X.translate(-gl[0] * C.s, -gl[1] * C.s); });
+  X.restore();
 }
 function drawObs(o) {
   LWO = 3; const x = o.x;
@@ -1447,7 +1514,7 @@ function draw() {
   if (amt > 0 && g.sprint > 0) { X.lineCap = 'round'; X.lineWidth = 3; X.strokeStyle = `rgba(255,255,255,${.22 * Math.min(1.5, amt)})`; for (let k = 0; k < 6; k++) { const y = 90 + HS(k, 1) * (GY - 160), L = 90 + HS(k, 2) * 160, x = LW + 200 - ((T * 1900 + HS(k, 3) * 3000) % (LW + 600)); X.beginPath(); X.moveTo(x, y); X.lineTo(x + L, y); X.stroke(); } }
   if (state !== 'select' && state !== 'count' && !(state === 'paused' && g.resumeTo === 'count')) {
     if (g.prev) drawDino(g.prev);
-    if (state === 'caught' && g.ct >= 1.4) { drawDino(g.dino, 'body'); drawDangle(); drawDino(g.dino, 'head'); }
+    if (state === 'caught' && g.ct >= 1.4) { drawDino(g.dino, 'body'); if (!g.fly) drawDangle(); drawDino(g.dino, 'head'); if (g.fly) drawDangle(); }
     else drawDino(g.dino);
   }
   for (const f of g.fx) if (f.k === 'puff') { LWO = 3; puff(f.x, f.y, f.a, f.life, f.sz || 1); }
@@ -1484,6 +1551,11 @@ function draw() {
       const m = mouthWorld(g.dino), k = g.hamT, s = k < .12 ? 1.25 * k / .12 : 1.25 - .25 * clamp((k - .12) / .1), a = clamp((.75 - k) / .2);
       X.save(); X.globalAlpha = a; X.translate(m[0] + 70, m[1] - 120); X.rotate(-.12); X.scale(s, s);
       burst(0, 0, 96, 12); fs('#ffd23f', 5); X.textBaseline = 'middle'; txt('HAM!', 0, 4, 'center', 54, '#ef7a1a'); X.restore();
+    }
+    if (g.glupT < .8) {
+      const m = mouthWorld(g.dino), k = g.glupT, s = k < .12 ? 1.2 * k / .12 : 1.2 - .2 * clamp((k - .12) / .1), a = clamp((.8 - k) / .2);
+      X.save(); X.globalAlpha = a; X.translate(m[0] + 90, m[1] - 130); X.rotate(.1); X.scale(s, s);
+      burst(0, 0, 104, 12); fs('#9fe07a', 5); X.textBaseline = 'middle'; txt('GLUP!', 0, 4, 'center', 52, '#2f7a3a'); X.restore();
     }
   }
   for (const p of g.pops) { const a = 1 - p.a / .9; X.globalAlpha = a; X.textBaseline = 'middle'; txt(p.text, p.x, p.y - 30 - p.a * 60, 'center', 30, p.col); X.globalAlpha = 1; }
@@ -1567,7 +1639,7 @@ addEventListener('keydown', e => {
   if (JUMP.includes(c)) {
     if (e.target.closest && e.target.closest('button') && state !== 'run') return;
     e.preventDefault(); if (e.repeat) return;
-    if (state === 'run') jumpPress(); else if (state === 'paused') resume(); else if (state === 'caught' && g.over && g.ct > 3.1) startRun(char);
+    if (state === 'run') jumpPress(); else if (state === 'paused') resume(); else if (state === 'caught' && g.over && g.ct > g.gulpEnd + .8) startRun(char);
   } else if (DUCK.includes(c)) { if (state === 'run') { e.preventDefault(); keys.duck = true; } }
   else if (ABIL.includes(c)) { if (state === 'run') { e.preventDefault(); if (!e.repeat) ability(); } }
 });
