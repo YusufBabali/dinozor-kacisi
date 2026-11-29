@@ -618,10 +618,58 @@ function triHead(st) {
   if (st.mood === 'happy') { ell(100, 6, 18, 9); fill('rgba(255,112,136,.55)'); }
   if (st.mood === 'tired') { tongue(...jp(110, 10), .6); sweat(10, -130); }
 }
+const RP = '#3f8fb0', RPF = '#e8603c';
+const raptorBob = st => -Math.abs(Math.sin(st.phase)) * 22 * st.run;
+function raptorLeg(st, i, bob) {
+  const q = st.phase + i * Math.PI, run = st.run, a1 = run * .7 * Math.sin(q) + (1 - run) * (i ? -.1 : .12), c = i ? shade(RP, .75) : RP;
+  const hip = [-10 - (i ? 16 : 0), -168 + bob], knee = seg(hip, a1, 62), ank = seg(knee, a1 - .9 - run * .7 * Math.max(0, Math.cos(q)), 70);
+  let ft = seg(ank, a1 * .3 + .25, 56); ft = [ft[0], Math.min(ft[1], -8)];
+  limb([knee, ank, ft], 17, c);
+  X.beginPath(); X.moveTo(ft[0] + 2, ft[1] - 4); X.quadraticCurveTo(ft[0] - 2, ft[1] - 24, ft[0] + 13, ft[1] - 22); X.lineTo(ft[0] + 8, ft[1] - 7); X.closePath(); fs('#f4efe0', 2);
+  ell(ft[0] + 16, ft[1] + 2, 22, 7); fs(c);
+  for (let k = 0; k < 2; k++) { const cx = ft[0] + 34 + k * 2, cy = ft[1] - 1 + k * 6; X.beginPath(); X.moveTo(cx, cy - 3); X.lineTo(cx + 9, cy + 1); X.lineTo(cx, cy + 4); X.closePath(); fs('#f4efe0', 1.8); }
+  ell((hip[0] + knee[0]) / 2 + 2, (hip[1] + knee[1]) / 2 - 6, 32, 44, -a1 * .8); fs(c);
+}
+function raptorBody(st) {
+  const bob = raptorBob(st), w = st.wag, [hdx, hdy] = st.hd;
+  raptorLeg(st, 1, bob);
+  X.save(); X.translate(0, bob);
+  for (const [fx, f] of [[-470, 0], [-455, -1], [-462, 1]]) { X.beginPath(); X.moveTo(-430, -248 + w * .8); X.lineTo(fx, -256 + w * .8 + f * 14); X.lineTo(-428, -238 + w * .8); X.closePath(); fs(RPF, 2.4); }
+  spath([[-60, -228], [-200, -236 + w * .2], [-340, -246 + w * .5], [-440, -250 + w * .8], [-345, -232 + w * .5], [-205, -212 + w * .2], [-70, -178]]); fs(RP);
+  for (let k = 0; k < 6; k++) { const px = -70 + k * 26, py = -250 - Math.sin(k / 5 * Math.PI) * 6; X.beginPath(); X.moveTo(px - 12, py + 12); X.lineTo(px - 4, py - 12); X.lineTo(px + 8, py + 12); X.closePath(); fs(RPF, 2.2); }
+  limb([[70, -220], [150 + hdx * .5, -292 + hdy * .6]], 44, RP);
+  ell(0, -200, 118, 56, -.12); fill(RP);
+  X.save(); ell(0, -200, 118, 56, -.12); X.clip(); ell(20, -160, 112, 30, -.12); fill('#cfe7ef');
+  X.fillStyle = 'rgba(28,64,90,.5)'; for (let k = 0; k < 5; k++) { X.save(); X.translate(-78 + k * 34, -262); X.rotate(.22); X.fillRect(-6, 0, 12, 40); X.restore(); }
+  X.restore(); ell(0, -200, 118, 56, -.12); X.lineWidth = LWO; X.strokeStyle = OUT; X.stroke();
+  X.restore();
+  raptorLeg(st, 0, bob);
+  X.save(); X.translate(0, bob);
+  const sw = Math.sin(st.phase * 2) * .3 * st.run, el = [118, -178 + sw * 20];
+  for (const [dx, dy] of [[-6, 22], [6, 26], [16, 20]]) { X.beginPath(); X.moveTo(el[0] - 8, el[1] - 4); X.lineTo(el[0] + dx, el[1] + dy); X.lineTo(el[0] + 10, el[1] - 2); X.closePath(); fs(RPF, 2); }
+  limb([[92, -200], el, [142, -186]], 12, RP);
+  for (let k = 0; k < 2; k++) { X.beginPath(); X.moveTo(146, -190 + k * 6); X.lineTo(156, -186 + k * 6); X.lineTo(146, -183 + k * 6); X.closePath(); fs('#f4efe0', 1.6); }
+  X.restore();
+}
+function raptorHead(st) {
+  const jaw = st.jaw, hx = 10, hy = 6, jc = Math.cos(jaw), js = Math.sin(jaw), jp = (x, y) => [hx + x * jc - y * js, hy + x * js + y * jc];
+  X.beginPath(); X.moveTo(hx, hy); X.lineTo(150, 3); X.lineTo(...jp(136, 0)); X.closePath(); fill('#6e1a26');
+  spath([[-4, -3], [132, -2], [140, 8], [112, 18], [28, 22], [-4, 14]].map(q => jp(...q))); fs(RP);
+  for (let k = 0; k < 6; k++) { const xx = 36 + k * 17; X.beginPath(); X.moveTo(...jp(xx - 3, -2)); X.lineTo(...jp(xx, -10)); X.lineTo(...jp(xx + 3, -2)); X.closePath(); fs('#fffbe8', 1.6); }
+  for (const [px, py, a] of [[-12, -34, -.9], [-26, -24, -1.3], [-32, -10, -1.7]]) { X.save(); X.translate(px, py); X.rotate(a); X.beginPath(); X.moveTo(-6, 0); X.lineTo(0, -26); X.lineTo(6, 0); X.closePath(); fs(RPF, 2); X.restore(); }
+  spath([[-26, 4], [-30, -22], [4, -42], [60, -44], [120, -30], [152, -14], [150, 4], [80, 8], [15, 10]]); fs(RP);
+  X.beginPath(); X.moveTo(70, -36); X.lineTo(4, -30); X.lineWidth = 5; X.lineCap = 'round'; X.strokeStyle = 'rgba(28,64,90,.55)'; X.stroke();
+  for (let k = 0; k < 7; k++) { const xx = 30 + k * 17; X.beginPath(); X.moveTo(xx - 3, 6); X.lineTo(xx, 15); X.lineTo(xx + 3, 6); X.closePath(); fs('#fffbe8', 1.6); }
+  dinoEye(56, -22, st.mood, RP);
+  ell(140, -12, 4, 2.6, -.2); fill(OUT);
+  if (st.mood === 'happy') { ell(92, -8, 16, 8); fill('rgba(255,112,136,.55)'); }
+  if (st.mood === 'tired') { tongue(...jp(120, 4), .5); sweat(10, -96); }
+}
 const DINOS = [
-  { name: 'T-Rex', s: .52, pivot: [195, -380], mouth: [128, 18], snout: 400, foot: 70, lift: -6, body: trexBody, head: trexHead, bob: bipedBob, roar: [110, 58] },
-  { name: 'Triseratops', s: .6, pivot: [165, -190], mouth: [140, 40], snout: 345, foot: 130, lift: -70, body: triBody, head: triHead, bob: triBob, roar: [82, 44] },
-  { name: 'Spinozor', s: .46, pivot: [195, -380], mouth: [196, 16], snout: 462, foot: 70, lift: -6, body: spinoBody, head: spinoHead, bob: bipedBob, roar: [150, 72] },
+  { name: 'Velociraptor', s: .5, pivot: [150, -292], mouth: [108, 14], snout: 302, foot: 40, lift: -30, body: raptorBody, head: raptorHead, bob: raptorBob, roar: [270, 140], wave: 'sawtooth', lfo: 46, filt: 2200, sky: 0, key: 2 },
+  { name: 'Triseratops', s: .6, pivot: [165, -190], mouth: [140, 40], snout: 345, foot: 130, lift: -70, body: triBody, head: triHead, bob: triBob, roar: [82, 44], wave: 'square', lfo: 30, filt: 900, sky: .5, key: 3 },
+  { name: 'T-Rex', s: .52, pivot: [195, -380], mouth: [128, 18], snout: 400, foot: 70, lift: -6, body: trexBody, head: trexHead, bob: bipedBob, roar: [110, 58], wave: 'sawtooth', lfo: 30, filt: 1300, sky: 1, key: 0 },
+  { name: 'Spinozor', s: .46, pivot: [195, -380], mouth: [196, 16], snout: 462, foot: 70, lift: -6, body: spinoBody, head: spinoHead, bob: bipedBob, roar: [150, 72], wave: 'sawtooth', lfo: 38, filt: 1300, sky: 2, key: -2 },
 ];
 const newDino = (type, gap) => ({ type, gap, x: -900, phase: 0, run: 1, jaw: .06, mood: 'angry', wag: 0, hd: [0, 0, 0], growl: 0, entering: false, stepN: 0, t: 0 });
 function headTf(D, d) { return [D.pivot[0] + d.hd[0], D.pivot[1] + d.hd[1] + D.bob(d), d.hd[2]]; }
@@ -657,6 +705,17 @@ function babyDino(x, y, t) {
   ell(x - 30, y - 47 - b, 3.5, 4); fill(OUT);
 }
 const VINE_Y = () => GY - 106;
+function arch(x, t) {
+  const top = GY - 150, h = 46;
+  for (const px of [x - 66, x + 66]) for (const [dy, r, c] of [[-18, 21, '#8d8f99'], [-50, 18, '#9a9ca6'], [-80, 15, '#8d8f99'], [-100, 10, '#9a9ca6']]) { ell(px + (dy % 3), GY + dy, r, r * .85); fs(c); }
+  rrect(x - 90, top, 180, h, 22); fs('#7a4a24');
+  X.strokeStyle = '#5c361a'; X.lineWidth = 3; X.lineCap = 'round';
+  for (const [a, b, y] of [[-70, -10, 12], [5, 60, 10], [-50, 20, 30], [30, 75, 34]]) { X.beginPath(); X.moveTo(x + a, top + y); X.lineTo(x + b, top + y); X.stroke(); }
+  ell(x + 86, top + h / 2, 12, h / 2 - 2); fs('#e0ac72'); ell(x + 86, top + h / 2, 5, 9); X.lineWidth = 2; X.strokeStyle = '#a8743d'; X.stroke();
+  ell(x - 28, top + 3, 24, 7); fill('#6fae3e'); ell(x + 40, top + 2, 14, 5); fill('#6fae3e');
+  X.beginPath(); X.moveTo(x + 10, top); X.quadraticCurveTo(x + 18, top - 24, x + 32, top - 30); X.lineWidth = 4; X.strokeStyle = '#5c361a'; X.stroke();
+  ell(x + 34, top - 32, 9, 6, -.5); fs('#4f9d47', 2);
+}
 function vine(x, t) {
   const by = VINE_Y();
   limb([[x + 140, -40], [x + 70, by - 120], [x + 10, by - 62]], 24, '#8a6a45');
@@ -743,8 +802,8 @@ function background(t, cm) {
   }
 }
 function foreground(t, cm) {
-  const k0 = Math.floor((cm * 1.35 - 300) / 620);
-  for (let k = k0; k < k0 + Math.ceil(LW / 620) + 3; k++) fern(k * 620 + HS(k, 8) * 200 - cm * 1.35, LH + 50, .55 + .2 * HS(k, 6), t);
+  const k0 = Math.floor((cm * 1.1 - 300) / 620);
+  for (let k = k0; k < k0 + Math.ceil(LW / 620) + 3; k++) if (HS(k, 9) < .45) fern(k * 620 + HS(k, 8) * 200 - cm * 1.1, LH + 60, .45 + .15 * HS(k, 6), t);
 }
 function puff(x, y, age, life, size) {
   if (age < 0 || age > life) return; const k = age / life;
@@ -779,12 +838,13 @@ function noiseHit(t0, d, g, type, f, dest = master) {
 function roarSound(type, dur, gain) {
   const t = AC.currentTime, [f0, f1] = DINOS[type].roar;
   const o = AC.createOscillator(), fl = AC.createBiquadFilter(), e = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain();
-  o.type = type === 1 ? 'square' : 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  lfo.frequency.value = type === 2 ? 38 : 30; lg.gain.value = f0 * .22; lfo.connect(lg); lg.connect(o.frequency);
-  fl.type = 'lowpass'; fl.frequency.value = type === 1 ? 900 : 1300;
+  const Dn = DINOS[type];
+  o.type = Dn.wave; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  lfo.frequency.value = Dn.lfo; lg.gain.value = f0 * .22; lfo.connect(lg); lg.connect(o.frequency);
+  fl.type = 'lowpass'; fl.frequency.value = Dn.filt;
   e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(gain, t + .08); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(fl); fl.connect(e); e.connect(master); o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05);
-  noiseHit(t, dur * .9, gain * .6, 'bandpass', type === 2 ? 900 : 650);
+  noiseHit(t, dur * .9, gain * .6, 'bandpass', [1500, 650, 650, 900][type]);
 }
 const sfx = {
   jump() { if (!audio()) return; tone('square', 320, 720, AC.currentTime, .14, .1, master, 2400); },
@@ -808,10 +868,10 @@ const sfx = {
   mile() { if (!audio()) return; const t = AC.currentTime; tone('square', 784, 0, t, .09, .08, master, 3000); tone('square', 1175, 0, t + .08, .16, .08, master, 3000); },
   record() { if (!audio()) return; const t = AC.currentTime; [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone('triangle', f, 0, t + i * .09, .22, .16)); },
 };
-const BEAT = 60 / 140, S16 = BEAT / 4, ROOTS = [38, 38, 34, 36], KEYS = [0, 3, -2], mf = m => 440 * 2 ** ((m - 69) / 12);
+const BEAT = 60 / 140, S16 = BEAT / 4, ROOTS = [38, 38, 34, 36], mf = m => 440 * 2 ** ((m - 69) / 12);
 function schedule() {
   while (nextStep < AC.currentTime + .12) {
-    const t = nextStep, s = step % 64, bar = Math.floor(s / 16), r = ROOTS[bar] + KEYS[g && g.dino ? g.dino.type : 0], b16 = s % 16, maj = bar >= 2;
+    const t = nextStep, s = step % 64, bar = Math.floor(s / 16), r = ROOTS[bar] + DINOS[g && g.dino ? g.dino.type : 0].key, b16 = s % 16, maj = bar >= 2;
     if (b16 % 4 === 0) tone('sine', 150, 45, t, .3, .7, musicGain);
     if (b16 % 8 === 4) { noiseHit(t, .16, .45, 'bandpass', 2500, musicGain); tone('triangle', 200, 150, t, .1, .25, musicGain); }
     noiseHit(t, .04, b16 % 2 ? .08 : .14, 'highpass', 7000, musicGain);
@@ -942,7 +1002,7 @@ function spawn() {
   const s = g.score, pool = [['log', 3], ['rock', 3]];
   if (s > 120) pool.push(['baby', 2]);
   if (s > 220) pool.push(['pteroLow', 2]);
-  if (s > 300) pool.push(['pteroDuck', 2.2], ['vine', 1.6]);
+  if (s > 300) pool.push(['pteroDuck', 2.2], ['arch', 1.8]);
   if (s > 500) pool.push(['logs', 1.5]);
   if (s > 350) pool.push(['tower', 1.3]);
   let r = Math.random() * pool.reduce((a, b) => a + b[1], 0), type = 'log';
@@ -950,7 +1010,7 @@ function spawn() {
   const o = { type, x: LW + 160, t: Math.random() * 6 };
   g.obs.push(o);
   if (s > 700 && Math.random() < .22 && (type === 'log' || type === 'rock' || type === 'baby')) g.obs.push({ type: Math.random() < .5 ? 'log' : 'rock', x: o.x + 125, t: o.t + 1 });
-  g.next = g.speed * (.8 + Math.random() * .8) + 300 * SPK + (type === 'vine' || type === 'pteroDuck' ? 90 * SPK : 0);
+  g.next = g.speed * (.8 + Math.random() * .8) + 300 * SPK + (type === 'arch' || type === 'pteroDuck' ? 90 * SPK : 0);
 }
 function obsBox(o) {
   const x = o.x;
@@ -962,6 +1022,7 @@ function obsBox(o) {
     case 'baby': return [x - 40, GY - 56, 80, 56];
     case 'pteroLow': return [x - 52, GY - 88, 80, 30];
     case 'pteroDuck': return [x - 52, GY - 126, 80, 30];
+    case 'arch': return [x - 82, GY - 150, 164, 46];
     default: return [x - 62, -80, 124, VINE_Y() + 4 + 80];
   }
 }
@@ -971,11 +1032,11 @@ function playerBox() {
 }
 function knock(o) {
   o.gone = true;
-  const col = { rock: '#8d8f99', tower: '#8d8f99', baby: '#3fa7b5', pteroLow: '#c27350', pteroDuck: '#c27350', vine: '#3f8f3a' }[o.type] || '#8b5a2b', b = obsBox(o);
+  const col = { rock: '#8d8f99', tower: '#8d8f99', baby: '#3fa7b5', pteroLow: '#c27350', pteroDuck: '#c27350', vine: '#3f8f3a', arch: '#7a4a24' }[o.type] || '#8b5a2b', b = obsBox(o);
   for (let k = 0; k < 7; k++) g.fx.push({ k: 'chunk', x: o.x, y: Math.max(b[1], 0) + b[3] / 2, vx: 120 + Math.random() * 380, vy: -300 - Math.random() * 450, a: 0, life: 1.2, c: col, r: Math.random() * 6 });
 }
 function stumble(o) {
-  g.hits = 1; g.recover = CHARS[char].rec; g.inv = 1.2; g.stumbleT = .6; g.dip = 1; g.shake = 9; g.dino.growl = .55;
+  g.hits = 1; g.recover = CHARS[char].rec; g.inv = 1.2; g.stumbleT = .6; g.dip = 1; g.shake = 6; g.dino.growl = .55;
   knock(o); sfx.trip(); sfx.growl(g.dino.type); buzz(40);
   banner('Tökezledin! Bir daha çarpma!', 1.6);
 }
@@ -995,7 +1056,7 @@ function caught() {
   bestEl.textContent = 'En iyi: ' + best; paintBests();
 }
 const TIPS = {
-  all: ['Basılı tutarsan daha yükseğe zıplarsın.', 'Sarkan dallarda ve yüksekten uçan kuşlarda eğil.', 'Tökezledikten sonra ikinci kalp dolana kadar dikkatli ol.', 'Her 1000 puanda yeni bir dinozor ve yeni bir gökyüzü gelir.', 'Havadayken eğil tuşuna basarsan hızla yere inersin.'],
+  all: ['Basılı tutarsan daha yükseğe zıplarsın.', 'Devrik ağaç kütüklerinin ve yüksekten uçan kuşların altından eğilerek geç.', 'Tökezledikten sonra ikinci kalp dolana kadar dikkatli ol.', 'Her 1000 puanda yeni bir dinozor ve yeni bir gökyüzü gelir: Velociraptor, Triseratops, T-Rex, Spinozor.', 'Havadayken eğil tuşuna basarsan hızla yere inersin.'],
   dayi: ['Fırla, tökezledikten hemen sonra kullanınca kalbini anında doldurur.'],
   dayiArif: ['Poğaçayı tökezledikten sonra at: dinozor yerken kalbin dolar.', 'Poğaça atınca düğme bir süre kapanır; her yeni dinozorda bu süre kısalır.', 'Arif omzundayken Dayı biraz daha alçak zıplar.'],
   asim: ['Önce zıpla, havadayken roketi ateşle: en yükseğe böyle çıkarsın.', 'Roket yanarken kuşlara ve dallara çarparsan onları devirirsin.', 'Altın poğaçalar çok yüksekte: zıpla + roket, +100 puan!'],
@@ -1035,11 +1096,11 @@ function updateDino(dt) {
   const d = g.dino, D = DINOS[d.type];
   d.t += dt; d.run = 1;
   d.phase += dt * Math.PI / BEAT * Math.max(.6, g.speed / 680 / SPK);
-  let target = 92;
-  if (g.hits === 1) target = 28;
-  if (g.sprint > 0 || g.eat > 0) target = 250;
+  let target = 175;
+  if (g.hits === 1) target = 45;
+  if (g.sprint > 0 || g.eat > 0) target = 300;
   d.gap += (target - d.gap) * Math.min(1, dt * (d.entering ? 1.7 : 2.4));
-  if (d.entering && d.gap < 160) d.entering = false;
+  if (d.entering && d.gap < 240) d.entering = false;
   d.x = PX - d.gap - (CHARS[char].back || 0) - D.snout * D.s;
   d.hd = [0, 0, .05 * Math.sin(T * 4)]; d.wag = 26 * Math.sin(T * 7.3); d.mood = 'angry';
   if (g.eat > 0) {
@@ -1049,14 +1110,14 @@ function updateDino(dt) {
   } else if (d.growl > 0) { d.growl -= dt; d.jaw = .6 + .05 * Math.sin(T * 50); d.hd = [0, -12, -.2]; }
   else { const u = (T / (4 * BEAT)) % 1; d.jaw = .06 + .45 * (u < .72 ? smooth(u / .72) : u < .8 ? 1 - (u - .72) / .08 : 0); }
   const sn = Math.floor(d.phase / Math.PI);
-  if (sn > d.stepN) { d.stepN = sn; if (d.x > -400) { g.shake = Math.max(g.shake, 2.5); g.fx.push({ k: 'puff', x: d.x + D.foot * D.s, y: GY + 4, a: 0, life: .5 }); } }
+  if (sn > d.stepN) { d.stepN = sn; if (d.x > -400) { g.fx.push({ k: 'puff', x: d.x + D.foot * D.s, y: GY + 4, a: 0, life: .5 }); } }
   if (g.prev) {
     const p = g.prev, P = DINOS[p.type];
     p.t += dt; p.run = .55; p.mood = 'tired'; p.jaw = .3 + .05 * Math.sin(T * 8); p.hd = [0, 14, .14]; p.wag = 10 * Math.sin(T * 3);
     p.phase += dt * Math.PI / BEAT * .45; p.gap += (120 + 300 * Math.min(1, p.t)) * dt; p.x = PX - p.gap - P.snout * P.s;
     if (p.x < -P.snout * P.s - 760) g.prev = null;
   }
-  const idx = Math.floor(g.score / 1000) % 3;
+  const idx = Math.floor(g.score / 1000) % DINOS.length;
   if (idx !== d.type && !g.prev) {
     g.prev = Object.assign({}, d, { t: 0 });
     g.dino = newDino(idx, 1150); g.dino.entering = true; g.dino.stepN = 0;
@@ -1072,7 +1133,7 @@ function tutorial() {
   if (g.t > .2 && g.t < 5 && g.jumps === 0) hintShow(touch ? 'Zıplamak için ekrana dokun' : 'Zıpla: Boşluk ya da ↑', .4, 'jump0');
   for (const o of g.obs) {
     const d = o.x - px; if (o.gone || d < 30 || d > g.speed * 1.05) continue;
-    const duck = o.type === 'vine' || o.type === 'pteroDuck';
+    const duck = o.type === 'arch' || o.type === 'pteroDuck';
     if (duck && (g.hintDuck < 2 || o.hinted)) { if (!o.hinted) { o.hinted = true; g.hintDuck++; } hintShow(touch ? 'Eğil! (Eğil düğmesi)' : 'Eğil! (↓)', .3, 'duck'); }
     else if (!duck && (g.hintJump < 2 || o.hinted)) { if (!o.hinted) { o.hinted = true; g.hintJump++; } hintShow(touch ? 'Zıpla! (dokun)' : 'Zıpla! (Boşluk)', .3, 'jump'); }
     break;
@@ -1083,7 +1144,7 @@ function tutorial() {
 function update(dt) {
   if (state === 'paused') return;
   T += dt;
-  g.sky += ((state === 'run' || state === 'caught' ? g.dino.type : 0) - g.sky) * Math.min(1, dt * .8);
+  g.sky += ((state === 'run' || state === 'caught' ? DINOS[g.dino.type].sky : 0) - g.sky) * Math.min(1, dt * .8);
   if (state === 'select') { g.cam += 60 * dt; g.phase += dt * 6; return; }
   if (state === 'count') { g.count -= dt; const n = Math.ceil(g.count / .6); if (n !== g.countN) { if (g.countN !== undefined && n > 0) sfx.tick(false); g.countN = n; } if (g.count <= 0) go(); return; }
   if (state === 'caught') { updateCaught(dt); return; }
@@ -1091,7 +1152,7 @@ function update(dt) {
   g.t += dt;
   const base = Math.min(1080, 470 + g.t * 11) * SPK;
   g.dip = Math.max(0, g.dip - dt / 1.3); g.sprint = Math.max(0, g.sprint - dt); g.throwT = Math.max(0, g.throwT - dt);
-  const mul = (1 - .45 * g.dip) * (g.sprint > 0 ? 1.22 : 1);
+  const mul = (1 - .15 * g.dip) * (g.sprint > 0 ? 1.22 : 1);
   g.speedMul += (mul - g.speedMul) * Math.min(1, dt * 6);
   g.speed = (g.t < .7 ? smooth(g.t / .7) : 1) * base * g.speedMul;
   g.cam += g.speed * dt; g.score += g.speed * dt / 40 / SPK;
@@ -1132,12 +1193,13 @@ function update(dt) {
     if (o.gone) continue;
     const b = obsBox(o), m = 8;
     if (g.inv <= 0 && pb[0] + m < b[0] + b[2] && pb[0] + pb[2] - m > b[0] && pb[1] + m < b[1] + b[3] && pb[1] + pb[3] > b[1] + m) {
-      if (g.rocketT > 0 && (o.type === 'pteroLow' || o.type === 'pteroDuck' || o.type === 'vine')) { knock(o); sfx.smash(); buzz(20); g.score += 30; g.shake = Math.max(g.shake, 6); pop('Roket çarpması! +30', o.x, Math.max(120, b[1] + 20), '#ffd23f'); continue; }
+      if (g.rocketT > 0 && (o.type === 'pteroLow' || o.type === 'pteroDuck' || o.type === 'arch')) { knock(o); sfx.smash(); buzz(20); g.score += 30; g.shake = Math.max(g.shake, 6); pop('Roket çarpması! +30', o.x, Math.max(120, b[1] + 20), '#ffd23f'); continue; }
       if (g.hits === 0) stumble(o); else { knock(o); caught(); return; }
     }
-    if (!o.gone && o.x < tx && (o.type === 'log' || o.type === 'logs' || o.type === 'rock' || o.type === 'baby' || o.type === 'tower')) {
-      o.gone = true; sfx.smash(); g.shake = Math.max(g.shake, 7);
-      for (let k = 0; k < 7; k++) g.fx.push({ k: 'chunk', x: o.x, y: GY - 20, vx: -200 - Math.random() * 500, vy: -350 - Math.random() * 450, a: 0, life: 1.2, c: o.type === 'rock' || o.type === 'tower' ? '#8d8f99' : o.type === 'baby' ? '#3fa7b5' : '#8b5a2b', r: Math.random() * 6 });
+    if (!o.gone && o.x < tx && (o.type === 'log' || o.type === 'logs' || o.type === 'rock' || o.type === 'baby' || o.type === 'tower' || o.type === 'arch')) {
+      o.gone = true; sfx.smash(); g.shake = Math.max(g.shake, 3);
+      for (let k = 0; k < 7; k++) g.fx.push({ k: 'chunk', x: o.x, y: GY - 20, vx: -200 - Math.random() * 500, vy: -350 - Math.random() * 450, a: 0, life: 1.2, c: o.type === 'rock' || o.type === 'tower' || (o.type === 'arch' && k % 2) ? '#8d8f99' : o.type === 'baby' ? '#3fa7b5' : '#8b5a2b', r: Math.random() * 6 });
+      if (o.type === 'arch') for (let k = 0; k < 6; k++) g.fx.push({ k: 'chunk', x: o.x + (Math.random() - .5) * 120, y: GY - 130, vx: -150 - Math.random() * 400, vy: -250 - Math.random() * 350, a: 0, life: 1.2, c: '#7a4a24', r: Math.random() * 6 });
       g.fx.push({ k: 'puff', x: o.x, y: GY, a: 0, life: .6 });
     }
   }
@@ -1256,6 +1318,7 @@ function drawObs(o) {
   else if (o.type === 'tower') { for (const [dx, dy, rx, ry] of [[0, -22, 40, 24], [5, -60, 33, 21], [-2, -92, 25, 17]]) { ell(x + dx, GY + dy, rx, ry); fs('#8d8f99'); ell(x + dx - rx * .3, GY + dy - ry * .4, rx * .32, ry * .28); fill('#b7b9c2'); } }
   else if (o.type === 'baby') babyDino(x, GY + 2, o.t);
   else if (o.type === 'vine') vine(x, o.t);
+  else if (o.type === 'arch') arch(x, o.t);
   else { X.save(); X.translate(x, GY - (o.type === 'pteroLow' ? 70 : 108)); X.scale(.75, .75); ptero(0, 0, o.t * 11); X.restore(); }
 }
 function txt(s, x, y, al, size = 34, fillc = '#fff6e0') {
@@ -1268,7 +1331,7 @@ function hud() {
   txt(String(Math.floor(g.score)).padStart(5, '0'), LW - 24, 14, 'right', 34, fl ? '#ffd23f' : '#fff6e0');
   txt('En iyi ' + best, LW - 24, 54, 'right', 20);
   if (state !== 'count') {
-    const into = (g.score % 1000) / 1000, nx = DINOS[(Math.floor(g.score / 1000) + 1) % 3].name, bw = 170, bx = LW - 24 - bw, by = 84;
+    const into = (g.score % 1000) / 1000, nx = DINOS[(Math.floor(g.score / 1000) + 1) % DINOS.length].name, bw = 170, bx = LW - 24 - bw, by = 84;
     rrect(bx, by, bw, 12, 6); fill('rgba(255,255,255,.35)');
     if (into > .02) { rrect(bx, by, Math.max(12, bw * into), 12, 6); fill('#ef9a3a'); }
     rrect(bx, by, bw, 12, 6); X.lineWidth = 2.6; X.strokeStyle = OUT; X.stroke();
@@ -1311,7 +1374,7 @@ function draw() {
   const sh = g.shake; X.save(); X.translate(sh * Math.sin(T * 93), sh * Math.cos(T * 71) * .8);
   LWO = 2.6; background(T, g.cam);
   const amt = state === 'run' ? clamp(g.speed / 600 / SPK) * (g.sprint > 0 ? 1.6 : 1) : 0;
-  if (amt > 0) { X.lineCap = 'round'; X.lineWidth = 3; X.strokeStyle = `rgba(255,255,255,${.3 * Math.min(1.5, amt)})`; for (let k = 0; k < 10; k++) { const y = 90 + HS(k, 1) * (GY - 160), L = 90 + HS(k, 2) * 160, x = LW + 200 - ((T * 1900 + HS(k, 3) * 3000) % (LW + 600)); X.beginPath(); X.moveTo(x, y); X.lineTo(x + L, y); X.stroke(); } }
+  if (amt > 0 && g.sprint > 0) { X.lineCap = 'round'; X.lineWidth = 3; X.strokeStyle = `rgba(255,255,255,${.22 * Math.min(1.5, amt)})`; for (let k = 0; k < 6; k++) { const y = 90 + HS(k, 1) * (GY - 160), L = 90 + HS(k, 2) * 160, x = LW + 200 - ((T * 1900 + HS(k, 3) * 3000) % (LW + 600)); X.beginPath(); X.moveTo(x, y); X.lineTo(x + L, y); X.stroke(); } }
   if (state !== 'select' && state !== 'count' && !(state === 'paused' && g.resumeTo === 'count')) {
     if (g.prev) drawDino(g.prev);
     if (state === 'caught' && g.ct >= 1.4) { drawDino(g.dino, 'body'); drawDangle(); drawDino(g.dino, 'head'); }
