@@ -20,13 +20,32 @@ Dayı, Arif ve Asım'ın dinozorlardan kaçtığı, tarayıcıda oynanan bir ko�
 
 - İlk çarpmada tökezlersin, ikincisinde dinozor yakalar. Kalbin bir süre sonra yeniden dolar.
 - Her 1000 puanda yeni bir dinozor gelir: Velociraptor, Triseratops, T-Rex, Spinozor. Gökyüzü de gündüzden ikindiye, gün batımına ve geceye döner.
-- **Fosil kemik kapı** ile **örümcek ağı kapı** sırayla gelir; bunların ve yüksekten uçan kuşların altından eğilerek geç. Kapıların üstünden atlanmaz. Dinozor altlarından geçemez, kapıyı yıkıp geçer (kemikler ve sevimli örümcek havaya uçar).
+- Tökezleyince eğilirsin; dinozor başının az önce olduğu yere ısırık sallar ama ıskalar. İkinci çarpmada seni havaya atıp yutar.
 - Poğaça topla: her biri +20 puan.
+
+## Engeller
+
+Her dinozorun bölümünde kendine özgü engeller daha sık gelir. İlerledikçe engeller tek tek değil, "zıpla, sonra eğil" gibi kısa diziler hâlinde de gelir.
+
+| Bölüm | Öne çıkan engeller |
+|---|---|
+| Velociraptor | Kütükler, kayalar, yavru dinozor, **yuvarlanan kaya**, **yavru sürüsü** |
+| Triseratops | **Yavru sürüsü**, **ankilozor**, **gayzer** |
+| T-Rex | **Lav çukuru**, **yuvarlanan kaya**, **dalış yapan pterodaktil** |
+| Spinozor | **Gayzer**, **dalış yapan pterodaktil**, **ankilozor**, **lav çukuru** |
+
+- **Yuvarlanan kaya:** Karşıdan hızla gelir, zıpla.
+- **Dalış yapan pterodaktil:** Yüksekten gelir, son anda alçalır. Alçaktaysa zıpla, baş hizasındaysa eğil.
+- **Yavru sürüsü:** Üç yavru zıplaya zıplaya koşar; uzun zıpla.
+- **Ankilozor:** Topuzlu kuyruğunu havada tutar. Kuyruk yere inince zıpla; erken zıplarsan topuza çarparsın.
+- **Gayzer:** Önce gökyüzüne fışkırır. Fışkırma bitince küçük çeşmenin üstünden zıpla; erken zıplarsan suya çarparsın.
+- **Lav çukuru:** Üstünden atla. Dinozor bile "Ayy, sıcak!" diye zıplar.
+- **Fosil kemik kapı** ile **örümcek ağı kapı** sırayla gelir; altlarından eğilerek geç, üstlerinden atlanmaz. Dinozor kapıyı yıkıp geçer.
 
 ## Karakterler
 
 - **Dayı:** Fırlar, tökezleyince hemen toparlanır (3 hak).
-- **Arifli Dayı:** Arif poğaçasını yer; dinozora poğaça atınca dinozor durup yer ve kalbin dolar. Attıktan sonra düğme bir süre kapanır: T-Rex'te 10, Triseratops'ta 5, Spinozor'da 2,5 saniye. Arif omzunda olduğu için Dayı biraz daha alçak zıplar.
-- **Asım:** Bisikletle kaçar. Her zıplamada bir kez roket ateşleyip havada yeniden yükselir. Roket yanarken kuşları ve dalları devirir (+30), sadece roketle ulaşılan altın poğaçaları toplar (+100).
+- **Arifli Dayı:** Arif poğaçasını yer; dinozora poğaça atınca dinozor durup yer ve kalbin dolar. Attıktan sonra düğme bir süre kapanır: ilk dinozorda 10, ikincide 5, sonrakilerde 2,5 saniye. Arif omzunda olduğu için Dayı biraz daha alçak zıplar.
+- **Asım:** Bisikletle kaçar. Her zıplamada bir kez roket ateşleyip havada yeniden yükselir. Roket yanarken kuşları ve kapıları devirir (+30), sadece roketle ulaşılan altın poğaçaları toplar (+100).
 
 Rekorlar her karakter için ayrı tutulur ve yalnızca oynadığın cihazda saklanır.
