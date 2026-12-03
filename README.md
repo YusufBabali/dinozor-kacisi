@@ -25,16 +25,17 @@ Dayı, Arif ve Asım'ın dinozorlardan kaçtığı, tarayıcıda oynanan bir ko�
 
 ## Engeller
 
-Her dinozorun bölümünde kendine özgü engeller daha sık gelir. İlerledikçe engeller tek tek değil, "zıpla, sonra eğil" gibi kısa diziler hâlinde de gelir.
+**Lav çukuru**, **yuvarlanan kaya** ve **lav topu** her bölümde gelir; ayrıca her dinozorun bölümünde kendine özgü engeller daha sık gelir. İlerledikçe engeller tek tek değil, "zıpla, sonra eğil" gibi kısa diziler hâlinde de gelir.
 
 | Bölüm | Öne çıkan engeller |
 |---|---|
-| Velociraptor | Kütükler, kayalar, yavru dinozor, **yuvarlanan kaya**, **yavru sürüsü** |
+| Velociraptor | Kütükler, kayalar, yavru dinozor, **yavru sürüsü** |
 | Triseratops | **Yavru sürüsü**, **ankilozor**, **gayzer** |
-| T-Rex | **Lav çukuru**, **yuvarlanan kaya**, **dalış yapan pterodaktil** |
-| Spinozor | **Gayzer**, **dalış yapan pterodaktil**, **ankilozor**, **lav çukuru** |
+| T-Rex | Daha çok **lav çukuru**, **yuvarlanan kaya**, **lav topu** ve **dalış yapan pterodaktil** |
+| Spinozor | **Gayzer**, **dalış yapan pterodaktil**, **ankilozor** |
 
 - **Yuvarlanan kaya:** Karşıdan hızla gelir, zıpla.
+- **Lav topu:** Yanardağdan baş hizasında alevli bir kaya uçar, eğil. Dinozor topu yutar, ağzından duman çıkar: "Acı!"
 - **Dalış yapan pterodaktil:** Yüksekten gelir, son anda alçalır. Alçaktaysa zıpla, baş hizasındaysa eğil.
 - **Yavru sürüsü:** Üç yavru zıplaya zıplaya koşar; uzun zıpla.
 - **Ankilozor:** Topuzlu kuyruğunu havada tutar. Kuyruk yere inince zıpla; erken zıplarsan topuza çarparsın.
