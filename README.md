@@ -21,7 +21,7 @@ Dayı, Arif ve Asım'ın dinozorlardan kaçtığı, tarayıcıda oynanan bir ko�
 - İlk çarpmada tökezlersin, ikincisinde dinozor yakalar. Kalbin bir süre sonra yeniden dolar.
 - Her 1000 puanda yeni bir dinozor gelir: Velociraptor, Triseratops, T-Rex, Spinozor. Gökyüzü de gündüzden ikindiye, gün batımına ve geceye döner.
 - Tökezleyince eğilirsin; dinozor başının az önce olduğu yere ısırık sallar ama ıskalar. İkinci çarpmada seni havaya atıp yutar.
-- Poğaça topla: her biri +20 puan ve **özel güç düğmesini doldurur**. Güç için ilk dinozorda 10, ikincide 5, sonrakilerde 3 poğaça gerekir. Oyun başında güç hazırdır; kullanınca düğme boşalır, poğaça topladıkça alttan dolar ve dolunca parlar.
+- Poğaça topla: her biri +20 puan ve **özel güç düğmesini doldurur**. Tek başına gelen poğaçalar her karakter için koşarken alınacak yükseklikte; kütük, kaya, yavru dinozor ve lav çukurunun üstündeki üçlü poğaça kemeri o engelin üstünden zıplarken toplanır. Güç için ilk dinozorda 10, ikincide 5, sonrakilerde 3 poğaça gerekir. Oyun başında güç hazırdır; kullanınca düğme boşalır, poğaça topladıkça alttan dolar ve dolunca parlar.
 
 ## Engeller
 

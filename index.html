@@ -1132,6 +1132,11 @@ const PATTERNS = [
   [[['lava', 0], ['boulder', .95]], [['fireball', 0], ['lava', .95]], [['boulder', 0], ['fireball', .95]], [['pteroDive', 0], ['lava', 1]], [['lava', 0], ['pteroDuck', .92]], [['boulder', 0], ['boulder', .72]], [['rock', 0], ['lava', .86]]],
   [[['lava', 0], ['fireball', .95]], [['pachy', 0], ['lava', 1]], [['anky', 0], ['pachy', 1.1]], [['lava', 0], ['arch', 1]], [['herd', 0], ['pteroDive', 1.05]], [['pteroDive', 0], ['pteroDive', .92]]],
 ];
+const BUN_ARC = { log: 1, rock: 1, logs: 1, baby: 1, lava: 1 };
+function bunArc(o) {
+  const sp = o.type === 'lava' ? o.w / 2 + 6 : o.type === 'logs' ? 70 : 62;
+  [[-1, 108], [0, 148], [1, 108]].forEach(([k, alt]) => g.buns.push({ x: o.x + k * sp, alt, t: Math.random() * 6, gold: false }));
+}
 function makeObs(type, x) {
   const o = { type, x, t: Math.random() * 6, vx: (OBS_VX[type] || 0) * SPK };
   if (type === 'arch') { g.gateN = (g.gateN || 0) + 1; o.v = g.gateN % 2 ? 'bone' : 'web'; }
@@ -1157,6 +1162,7 @@ function spawn() {
     if (i === 0) t0 = (o.x - PX) / (v + o.vx);
     else { const at = t0 + dt * (1 + .15 * (1 - Math.min(1, v / (900 * SPK)))); o.x = Math.max(PX + at * (v + o.vx), last.x + 120); }
     tLast = (o.x - PX) / (v + o.vx); last = o; g.obs.push(o);
+    if (BUN_ARC[o.type] && Math.random() < .5) bunArc(o);
   });
   if (list.length === 1 && s > 700 && Math.random() < .22 && ['log', 'rock', 'baby'].includes(last.type)) g.obs.push({ type: Math.random() < .5 ? 'log' : 'rock', x: last.x + 125, t: last.t + 1, vx: 0 });
   const wide = { arch: 1, pteroDuck: 1, fireball: 1, pachy: 1, pteroDive: 1, anky: 1, lava: 1, herd: 1 }[last.type] ? 90 * SPK : 0;
@@ -1401,7 +1407,7 @@ function update(dt) {
   // spawning
   g.next -= g.speed * dt; if (g.next <= 0) spawn();
   g.nextBun -= g.speed * dt;
-  if (g.nextBun <= 0) { const gold = char === 'asim' && g.score > 60 && pwReady() && !g.rocketUsed && Math.random() < .4; g.buns.push({ x: LW + 80, alt: gold ? 380 : Math.random() < .55 ? CHARS[char].h + 46 : 40, t: Math.random() * 6, gold }); g.nextBun = 600 + Math.random() * 900; }
+  if (g.nextBun <= 0) { const gold = char === 'asim' && g.score > 60 && pwReady() && !g.rocketUsed && Math.random() < .4; g.buns.push({ x: LW + 80, alt: gold ? 380 : Math.random() < .5 ? CHARS[char].h - 30 : 40, t: Math.random() * 6, gold }); g.nextBun = 600 + Math.random() * 900; }
   // obstacles
   const pb = playerBox(), D = DINOS[g.dino.type], tx = g.dino.x + D.foot * D.s + 20;
   for (const o of g.obs) {
