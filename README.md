@@ -30,16 +30,15 @@ Dayı, Arif ve Asım'ın dinozorlardan kaçtığı, tarayıcıda oynanan bir ko�
 | Bölüm | Öne çıkan engeller |
 |---|---|
 | Velociraptor | Kütükler, kayalar, yavru dinozor, **yavru sürüsü** |
-| Triseratops | **Yavru sürüsü**, **ankilozor**, **gayzer** |
+| Triseratops | **Yavru sürüsü**, **ankilozor** |
 | T-Rex | Daha çok **lav çukuru**, **yuvarlanan kaya**, **lav topu** ve **dalış yapan pterodaktil** |
-| Spinozor | **Gayzer**, **dalış yapan pterodaktil**, **ankilozor** |
+| Spinozor | **Dalış yapan pterodaktil**, **ankilozor**, **yavru sürüsü** |
 
 - **Yuvarlanan kaya:** Karşıdan hızla gelir, zıpla.
 - **Lav topu:** Yanardağdan baş hizasında alevli bir kaya uçar, eğil. Dinozor topu yutar, ağzından duman çıkar: "Acı!"
 - **Dalış yapan pterodaktil:** Yüksekten gelir, son anda alçalır. Alçaktaysa zıpla, baş hizasındaysa eğil.
 - **Yavru sürüsü:** Üç yavru zıplaya zıplaya koşar; uzun zıpla.
 - **Ankilozor:** Topuzlu kuyruğunu havada tutar. Kuyruk yere inince zıpla; erken zıplarsan topuza çarparsın.
-- **Gayzer:** Önce gökyüzüne fışkırır. Fışkırma bitince küçük çeşmenin üstünden zıpla; erken zıplarsan suya çarparsın.
 - **Lav çukuru:** Üstünden atla. Dinozor bile "Ayy, sıcak!" diye zıplar.
 - **Fosil kemik kapı** ile **örümcek ağı kapı** sırayla gelir; altlarından eğilerek geç, üstlerinden atlanmaz. Dinozor kapıyı yıkıp geçer.
 

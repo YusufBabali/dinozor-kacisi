@@ -1102,15 +1102,15 @@ function arifEat(dt) {
 }
 const STAGE_OBS = [
   [['log', 3], ['rock', 3], ['baby', 2, 120], ['boulder', 2, 260], ['pteroLow', 2, 220], ['pteroDuck', 2, 300], ['fireball', 1.6, 340], ['arch', 1.6, 300], ['tower', 1, 350], ['lava', 1.8, 420], ['logs', 1.4, 500], ['herd', 1.3, 620]],
-  [['log', 2], ['rock', 2], ['herd', 2.2], ['anky', 2], ['geyser', 1.5], ['lava', 1.8], ['boulder', 1.8], ['fireball', 1.7], ['pteroLow', 1.2], ['pteroDuck', 1.5], ['arch', 1.5], ['tower', 1]],
-  [['rock', 2], ['logs', 1.2], ['lava', 2.5], ['boulder', 2.2], ['fireball', 2.2], ['pteroDive', 2.2], ['pteroDuck', 1.3], ['arch', 1.3], ['tower', 1.2], ['geyser', 1]],
-  [['geyser', 2], ['pteroDive', 2], ['fireball', 2], ['lava', 1.9], ['boulder', 1.8], ['anky', 1.6], ['herd', 1.3], ['arch', 1.5], ['rock', 1.3], ['log', 1.3]],
+  [['log', 2], ['rock', 2], ['herd', 2.2], ['anky', 2], ['lava', 1.8], ['boulder', 1.8], ['fireball', 1.7], ['pteroLow', 1.2], ['pteroDuck', 1.5], ['arch', 1.5], ['tower', 1]],
+  [['rock', 2], ['logs', 1.2], ['lava', 2.5], ['boulder', 2.2], ['fireball', 2.2], ['pteroDive', 2.2], ['pteroDuck', 1.3], ['arch', 1.3], ['tower', 1.2]],
+  [['pteroDive', 2], ['fireball', 2], ['lava', 1.9], ['boulder', 1.8], ['anky', 1.6], ['herd', 1.3], ['arch', 1.5], ['rock', 1.3], ['log', 1.3]],
 ];
 const PATTERNS = [
   [[['rock', 0], ['pteroDuck', .82]], [['arch', 0], ['log', .92]], [['log', 0], ['rock', .66], ['log', 1.32]], [['pteroLow', 0], ['pteroDuck', .86]], [['baby', 0], ['logs', .95]], [['boulder', 0], ['pteroDuck', .95]], [['lava', 0], ['fireball', .95]], [['boulder', 0], ['lava', .9]]],
-  [[['lava', 0], ['fireball', .95]], [['boulder', 0], ['lava', .9]], [['herd', 0], ['arch', 1.05]], [['anky', 0], ['pteroLow', 1.05]], [['geyser', 0], ['rock', .9]], [['rock', 0], ['herd', .92]], [['pteroDuck', 0], ['anky', 1]]],
+  [[['lava', 0], ['fireball', .95]], [['boulder', 0], ['lava', .9]], [['herd', 0], ['arch', 1.05]], [['anky', 0], ['pteroLow', 1.05]], [['rock', 0], ['herd', .92]], [['pteroDuck', 0], ['anky', 1]]],
   [[['lava', 0], ['boulder', .95]], [['fireball', 0], ['lava', .95]], [['boulder', 0], ['fireball', .95]], [['pteroDive', 0], ['lava', 1]], [['lava', 0], ['pteroDuck', .92]], [['boulder', 0], ['boulder', .72]], [['rock', 0], ['lava', .86]]],
-  [[['geyser', 0], ['pteroDive', 1]], [['fireball', 0], ['geyser', 1]], [['lava', 0], ['fireball', .95]], [['anky', 0], ['geyser', 1.05]], [['lava', 0], ['arch', 1]], [['herd', 0], ['pteroDive', 1.05]], [['pteroDive', 0], ['pteroDive', .92]]],
+  [[['lava', 0], ['fireball', .95]], [['lava', 0], ['arch', 1]], [['herd', 0], ['pteroDive', 1.05]], [['pteroDive', 0], ['pteroDive', .92]]],
 ];
 function makeObs(type, x) {
   const o = { type, x, t: Math.random() * 6, vx: (OBS_VX[type] || 0) * SPK };
@@ -1139,7 +1139,7 @@ function spawn() {
     tLast = (o.x - PX) / (v + o.vx); last = o; g.obs.push(o);
   });
   if (list.length === 1 && s > 700 && Math.random() < .22 && ['log', 'rock', 'baby'].includes(last.type)) g.obs.push({ type: Math.random() < .5 ? 'log' : 'rock', x: last.x + 125, t: last.t + 1, vx: 0 });
-  const wide = { arch: 1, pteroDuck: 1, fireball: 1, pteroDive: 1, anky: 1, lava: 1, herd: 1, geyser: 1 }[last.type] ? 90 * SPK : 0;
+  const wide = { arch: 1, pteroDuck: 1, fireball: 1, pteroDive: 1, anky: 1, lava: 1, herd: 1 }[last.type] ? 90 * SPK : 0;
   g.next = v * (tLast + .8 + Math.random() * .8) + 300 * SPK + wide - (X0 - PX);
 }
 function obsBox(o) {
@@ -1157,7 +1157,6 @@ function obsBox(o) {
     case 'herd': return [x - 78, GY - 50, 158, 50];
     case 'anky': return [x - 66, GY - 64, 164, 64];
     case 'pteroDive': { const y = o.y ?? GY - 232; return [x - 52, y - 18, 80, 30]; }
-    case 'geyser': return (o.H || 0) > 46 ? [x - 26, GY - o.H, 52, o.H] : [x - 32, GY - 40, 64, 40];
     case 'lava': return [x - o.w / 2 + 14, GY - 6, o.w - 28, 30];
     case 'fireball': return [x - 22, GY - 126, 62, 34];
     default: return [x - 62, -80, 124, VINE_Y() + 4 + 80];
@@ -1173,7 +1172,7 @@ function playerBox() {
   return [px - w / 2 + (wide ? 8 : 0), GY + 8 - g.y - h, w, h];
 }
 function knock(o) {
-  if (o.type === 'lava' || o.type === 'geyser') { o.hitDone = true; sfx.sizzle(); for (let k = 0; k < 3; k++) g.fx.push({ k: 'smoke', x: PX + g.pxOff + (k - 1) * 14, y: GY - 10, vx: -40, vy: -90 - k * 30, a: 0, life: .8 }); return; }
+  if (o.type === 'lava') { o.hitDone = true; sfx.sizzle(); for (let k = 0; k < 3; k++) g.fx.push({ k: 'smoke', x: PX + g.pxOff + (k - 1) * 14, y: GY - 10, vx: -40, vy: -90 - k * 30, a: 0, life: .8 }); return; }
   o.gone = true;
   if (o.type === 'herd') { for (let i = 0; i < 3; i++) fling({ type: 'herdOne', x: o.x - 50 + i * 50, t: o.t, i }, 160 + i * 90, -520 - i * 120); sfx.boing(); return; }
   if (o.type === 'baby' || o.type === 'anky') { fling(o, 240, o.type === 'anky' ? -420 : -560); sfx.boing(); return; }
@@ -1258,14 +1257,7 @@ function obsTick(o, dt) {
       o.slam += dt; o.tail = 1 - smooth(clamp(o.slam / .13));
       if (o.slam >= .13 && !o.thud) { o.thud = true; sfx.thud(); g.shake = Math.max(g.shake, 6); const [cx] = ankyClub(o); g.fx.push({ k: 'puff', x: cx, y: GY + 2, a: 0, life: .5 }); }
     }
-  } else if (o.type === 'geyser') {
-    const dS = Math.min(v * 1.1 + 150, LW - PX + 30), dE = v * .36 + 110;
-    if (!o.rum && o.x < LW + 60) { o.rum = true; sfx.rumble(); }
-    if (o.eT === undefined && d < dS && d > dE) { o.eT = 0; sfx.gush(); g.shake = Math.max(g.shake, 4); }
-    if (o.eT !== undefined) o.eT += dt;
-    if (o.eT !== undefined && o.cT === undefined && d <= dE) o.cT = 0;
-    if (o.cT !== undefined) o.cT += dt;
-    o.H = o.eT === undefined ? 0 : o.cT === undefined ? 330 * smooth(clamp(o.eT / .16)) : 330 * (1 - smooth(clamp(o.cT / .14)));
+
   }
 }
 function updateDino(dt) {
@@ -1326,7 +1318,7 @@ function tutorial() {
   if (g.t > .2 && g.t < 5 && g.jumps === 0) hintShow(touch ? 'Zıplamak için ekrana dokun' : 'Zıpla: Boşluk ya da ↑', .4, 'jump0');
   for (const o of g.obs) {
     const d = o.x - px; if (o.gone || d < 30 || d > g.speed * 1.05) continue;
-    if ((o.type === 'geyser' && (o.H || 0) > 40) || (o.type === 'anky' && (o.tail ?? 1) > .2) || (o.type === 'pteroDive' && !o.dove)) break;
+    if ((o.type === 'anky' && (o.tail ?? 1) > .2) || (o.type === 'pteroDive' && !o.dove)) break;
     const duck = o.type === 'arch' || o.type === 'pteroDuck' || o.type === 'fireball' || (o.type === 'pteroDive' && o.v === 'mid');
     if (duck && (g.hintDuck < 2 || o.hinted)) { if (!o.hinted) { o.hinted = true; g.hintDuck++; } hintShow(touch ? 'Eğil! (Eğil düğmesi)' : 'Eğil! (↓)', .3, 'duck'); }
     else if (!duck && (g.hintJump < 2 || o.hinted)) { if (!o.hinted) { o.hinted = true; g.hintJump++; } hintShow(touch ? 'Zıpla! (dokun)' : 'Zıpla! (Boşluk)', .3, 'jump'); }
@@ -1398,7 +1390,7 @@ function update(dt) {
     }
     if (!o.gone && !o.dinoDone && o.x - (o.type === 'lava' ? o.w / 2 : 0) < tx + (o.type === 'lava' ? 60 : 0)) {
       if (o.type === 'lava') { o.dinoDone = true; g.dino.hopT = .5; sfx.sizzle(); pop('Ayy, sıcak!', g.dino.x + D.snout * D.s * .6, GY - 260, '#ffb347'); continue; }
-      if (o.type === 'geyser' || o.type.startsWith('ptero')) { o.dinoDone = true; continue; }
+      if (o.type.startsWith('ptero')) { o.dinoDone = true; continue; }
       if (o.type === 'baby' || o.type === 'herd' || o.type === 'anky') {
         o.gone = true; sfx.boing(); g.shake = Math.max(g.shake, 3);
         if (o.type === 'herd') for (let i = 0; i < 3; i++) fling({ type: 'herdOne', x: o.x - 50 + i * 50, t: o.t, i }, -120 - i * 60, -760 - i * 90);
@@ -1561,8 +1553,8 @@ function drawDangle() {
   X.restore();
 }
 const OBS_VX = { boulder: 320, herd: 170, fireball: 210 };
-const DECAL = { lava: 1, geyser: 1 };
-const NEWHINT = { fireball: 'Lav topu! Eğil', boulder: 'Yuvarlanan kaya! Zıpla', pteroDive: 'Pterodaktil dalıyor! Nereye indiğine bak', herd: 'Yavru sürüsü! Uzun zıpla', anky: 'Kuyruk yere inince zıpla!', geyser: 'Gayzer! Fışkırma bitince zıpla', lava: 'Lav çukuru! Zıpla' };
+const DECAL = { lava: 1 };
+const NEWHINT = { fireball: 'Lav topu! Eğil', boulder: 'Yuvarlanan kaya! Zıpla', pteroDive: 'Pterodaktil dalıyor! Nereye indiğine bak', herd: 'Yavru sürüsü! Uzun zıpla', anky: 'Kuyruk yere inince zıpla!', lava: 'Lav çukuru! Zıpla' };
 function shadowAt(x, w, a = .2) { ell(x, GY + 6, w, 6); fill(`rgba(40,30,20,${a})`); }
 function boulder(o) {
   const r = 31, y = GY - r + 3 - Math.abs(Math.sin(o.t * 10)) * 4;
@@ -1604,23 +1596,6 @@ function pteroDiveDraw(o) {
   ell(o.x - 10, GY + 6, 16 + 26 * (1 - alt), 5); fill(`rgba(40,30,20,${.1 + .16 * (1 - alt)})`);
   X.save(); X.translate(o.x, y); X.rotate(rot); X.scale(.75, .75); ptero(0, 0, o.dove && dv < 1 ? 1.35 : o.t * 11); X.restore();
   if (!o.dove) { const bob = Math.sin(o.t * 8) * 3; X.save(); X.textBaseline = 'middle'; txt('!', o.x - 46, y - 44 + bob, 'center', 30, '#ffd23f'); X.restore(); }
-}
-function geyser(o) {
-  const x = o.x, H = o.H || 0, b = Math.sin(o.t * 9) * 3, rum = o.rum && !o.eT ? Math.sin(o.t * 60) * 2 : 0;
-  shadowAt(x, 44);
-  if (H > 4) {
-    const w = 24 + Math.sin(o.t * 30) * 2;
-    rrect(x - w, GY - H, w * 2, H + 4, w); fs('#bfe9fb');
-    if (H > 26) { rrect(x - w * .45, GY - H + 10, w * .9, H - 10, w * .45); fill('#ebfaff'); }
-    for (let k = 0; k < 5; k++) { const a = k / 4 - .5; ell(x + a * 50, GY - H + 6 + Math.abs(a) * 14, 16, 13); fs('#dff5ff'); }
-    for (let k = 0; k < 6; k++) { const ph = (o.t * 1.8 + k / 6) % 1, sx = k % 2 ? 1 : -1; ell(x + sx * (20 + 60 * ph), GY - H + 10 + 160 * ph * ph, 5, 5); fill(`rgba(190,233,251,${1 - ph})`); }
-  }
-  const jh = H > 4 ? 0 : 34 + b * 2 + (o.rum && !o.eT ? 10 * Math.abs(Math.sin(o.t * 14)) : 0);
-  if (jh) { rrect(x - 9, GY - 10 - jh, 18, jh + 6, 9); fs('#bfe9fb'); for (const dx of [-10, 0, 10]) { ell(x + dx, GY - 12 - jh + Math.abs(dx) * .4, 9, 8); fs('#dff5ff', 2.2); } }
-  ell(x, GY - 14 - b * .4 + rum, 32, 20 + b * .5); fs('#9edcf3');
-  ell(x - 9, GY - 23 - b * .4 + rum, 9, 4.5); fill('rgba(255,255,255,.75)');
-  for (let k = 0; k < 3; k++) { const ph = (o.t * (o.rum ? 2.6 : 1.4) + k / 3) % 1; ell(x - 16 + k * 16, GY - 40 - jh * .6 - 50 * ph, 9 + 8 * ph, 7 + 6 * ph); fill(`rgba(255,255,255,${.55 * (1 - ph)})`); }
-  for (const [dx, rx, ry] of [[-34, 16, 11], [34, 16, 11], [-20, 12, 8], [22, 12, 8]]) { ell(x + dx, GY - 4 + rum * .5, rx, ry); fs('#8d8f99'); }
 }
 function lavaPit(o) {
   const x = o.x, w = o.w, L = x - w / 2, R = x + w / 2;
@@ -1670,7 +1645,6 @@ function drawObs(o) {
   else if (o.type === 'herdOne') herdOne(x, o.t, o.i || 0);
   else if (o.type === 'anky') anky(o);
   else if (o.type === 'pteroDive') pteroDiveDraw(o);
-  else if (o.type === 'geyser') geyser(o);
   else if (o.type === 'lava') lavaPit(o);
   else if (o.type === 'fireball') fireball(o);
   else { X.save(); X.translate(x, GY - (o.type === 'pteroLow' ? 70 : 108)); X.scale(.75, .75); ptero(0, 0, o.t * 11); X.restore(); }
