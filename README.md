@@ -21,7 +21,7 @@ Dayı, Arif ve Asım'ın dinozorlardan kaçtığı, tarayıcıda oynanan bir ko�
 - İlk çarpmada tökezlersin, ikincisinde dinozor yakalar. Kalbin bir süre sonra yeniden dolar.
 - Her 1000 puanda yeni bir dinozor gelir: Velociraptor, Triseratops, T-Rex, Spinozor. Gökyüzü de gündüzden ikindiye, gün batımına ve geceye döner.
 - Tökezleyince eğilirsin; dinozor başının az önce olduğu yere ısırık sallar ama ıskalar. İkinci çarpmada seni havaya atıp yutar.
-- Poğaça topla: her biri +20 puan.
+- Poğaça topla: her biri +20 puan ve **özel güç düğmesini doldurur**. Güç için ilk dinozorda 10, ikincide 5, sonrakilerde 3 poğaça gerekir. Oyun başında güç hazırdır; kullanınca düğme boşalır, poğaça topladıkça alttan dolar ve dolunca parlar.
 
 ## Engeller
 
@@ -45,8 +45,8 @@ Dayı, Arif ve Asım'ın dinozorlardan kaçtığı, tarayıcıda oynanan bir ko�
 
 ## Karakterler
 
-- **Dayı:** Fırlar, tökezleyince hemen toparlanır (3 hak).
-- **Arifli Dayı:** Arif poğaçasını yer; dinozora poğaça atınca dinozor durup yer ve kalbin dolar. Attıktan sonra düğme bir süre kapanır: ilk dinozorda 10, ikincide 5, sonrakilerde 2,5 saniye. Arif omzunda olduğu için Dayı biraz daha alçak zıplar.
-- **Asım:** Bisikletle kaçar. Her zıplamada bir kez roket ateşleyip havada yeniden yükselir. Roket yanarken kuşları ve kapıları devirir (+30), sadece roketle ulaşılan altın poğaçaları toplar (+100).
+- **Dayı:** Fırlar, tökezleyince hemen toparlanır.
+- **Arifli Dayı:** Arif poğaçasını yer; dinozora poğaça atınca dinozor durup yer ve kalbin dolar. Arif omzunda olduğu için Dayı biraz daha alçak zıplar.
+- **Asım:** Bisikletle kaçar. Roket hazırsa zıpladıktan sonra havada ateşleyip yeniden yükselir. Roket yanarken kuşları ve kapıları devirir (+30). Roket hazırken yüksekte altın poğaçalar çıkar: +100 puan ve 3 poğaça sayılır.
 
 Rekorlar her karakter için ayrı tutulur ve yalnızca oynadığın cihazda saklanır.
